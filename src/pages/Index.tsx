@@ -6,6 +6,7 @@ import { DashboardTab } from '@/components/DashboardTab';
 import { ArchiveTab } from '@/components/ArchiveTab';
 import { SettingsTab } from '@/components/SettingsTab';
 import { Button } from '@/components/ui/button';
+import signalCapLogo from '@/assets/signalcap-logo.jpg';
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState('research');
@@ -72,16 +73,25 @@ const Index = () => {
       <main className={`transition-all duration-300 lg:mr-64 ${isSidebarCollapsed ? 'lg:mr-20' : 'lg:mr-64'}`}>
         {/* Top Bar */}
         <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-sm border-b border-border">
-          <div className="px-4 lg:px-8 py-4 flex items-center justify-between">
-            <h1 className="text-lg lg:text-xl font-bold text-foreground">{getPageTitle()}</h1>
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="lg:hidden"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            >
-              {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </Button>
+          <div className="px-4 lg:px-8 py-3 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="lg:hidden"
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              >
+                {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </Button>
+              <h1 className="text-lg lg:text-xl font-bold text-foreground">{getPageTitle()}</h1>
+            </div>
+            
+            {/* Logo on the left (visually) */}
+            <img 
+              src={signalCapLogo} 
+              alt="SignalCap Logo" 
+              className="h-10 lg:h-12 object-contain"
+            />
           </div>
         </header>
 

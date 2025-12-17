@@ -6,7 +6,7 @@ import { DashboardTab } from '@/components/DashboardTab';
 import { ArchiveTab } from '@/components/ArchiveTab';
 import { SettingsTab } from '@/components/SettingsTab';
 import { Button } from '@/components/ui/button';
-import signalCapLogo from '@/assets/signalcap-logo.jpg';
+import signalCapLogo from '@/assets/signalcap-logo.png';
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState('research');

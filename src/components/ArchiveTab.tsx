@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { FileJson, Eye, FolderOpen, Clock } from 'lucide-react';
+import {apiBaseUrl} from '@/config'
 
 interface CompanySnapshot {
   _id: string;
@@ -13,7 +14,7 @@ export function ArchiveTab() {
   const [selectedSnapshot, setSelectedSnapshot] = useState<CompanySnapshot | null>(null);
 
   useEffect(() => {
-    void fetch("http://localhost:8000/companies")
+    void fetch(`${apiBaseUrl}'/companies`)
       .then(res => res.json())
       .then(data => setSnapshots(data.data || []));
   }, []);

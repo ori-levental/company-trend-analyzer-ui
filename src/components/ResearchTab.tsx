@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { apiBaseUrl } from '@/config';
 
-// --- ממשקים ---
+// Interface definitions
 interface AnalysisContent {
   founders: string;
   business_model: string;
@@ -29,20 +29,20 @@ interface ComparisonResult {
 }
 
 export function ResearchTab() {
-  // --- ניהול State ---
+  // 	State management
   const [companyName, setCompanyName] = useState('');
   const [targetUrl, setTargetUrl] = useState('');
   const [selectedDate, setSelectedDate] = useState<string>('');
 
-  const [isLoading, setIsLoading] = useState(false);             // סריקה רגילה
-  const [isComparing, setIsComparing] = useState(false);         // השוואה מהירה (היסטוריה)
-  const [isDeepComparing, setIsDeepComparing] = useState(false); // השוואה עמוקה (מקבילית)
-
+  const [isLoading, setIsLoading] = useState(false);             // Regular scan
+  const [isComparing, setIsComparing] = useState(false);         // Quick comparison (history)
+  const [isDeepComparing, setIsDeepComparing] = useState(false); // Deep comparison (parallel)
+  
   const [result, setResult] = useState<AnalysisContent | null>(null);
   const [comparisonResult, setComparisonResult] = useState<ComparisonResult | null>(null);
   const [history, setHistory] = useState<CompanyHistoryItem[]>([]);
 
-  // --- טעינת היסטוריה ---
+  // 	Fetching history
   const fetchHistory = async () => {
     try {
       const response = await fetch(`${apiBaseUrl}/companies`);
@@ -59,16 +59,15 @@ export function ResearchTab() {
     void fetchHistory();
   }, []);
 
-  // טעינה מהיסטוריה - ללא הבועה (Toast)
+  // Loading from history without toast
   const loadFromHistory = (item: CompanyHistoryItem) => {
     setCompanyName(item.name);
     setTargetUrl(item.url);
     setResult(item.content);
     setComparisonResult(null);
-    // ה-toast הוסר מכאן
   };
 
-  // --- סריקה רגילה (Live) ---
+  // Normal scan (Live)
   const handleResearch = async () => {
     if (!companyName || !targetUrl) {
       toast.error('יש להזין שם חברה וכתובת URL');
@@ -95,8 +94,7 @@ export function ResearchTab() {
     }
   };
 
-  // --- השוואה מהירה (על בסיס היסטוריה קיימת) ---
-  // הוחזר לבקשתך
+  // Quick comparison + Restored per request
   const handleCompare = async (period: 'week' | 'quarter' | 'year' | 'latest') => {
     if (!result || !companyName) {
       toast.error("יש לטעון נתוני חברה לפני ביצוע השוואה");
@@ -134,7 +132,7 @@ export function ResearchTab() {
         selectedHistoricalItem = fullCompanyHistory.reduce((prev, curr) => {
           const prevDate = new Date(prev.created_at);
           const currDate = new Date(curr.created_at);
-          if (curr._id === fullCompanyHistory[0]._id) return prev; // דילוג על הנוכחי
+          if (curr._id === fullCompanyHistory[0]._id) return prev; // Skip current one
           const prevDiff = Math.abs(prevDate.getTime() - targetDate.getTime());
           const currDiff = Math.abs(currDate.getTime() - targetDate.getTime());
           return currDiff < prevDiff ? curr : prev;
@@ -170,7 +168,7 @@ export function ResearchTab() {
     }
   };
 
-  // --- סריקה כפולה ומקבילית (Time Machine) ---
+  // Double & parallel scan
   const handleLiveComparison = async () => {
     if (!selectedDate || !companyName || !targetUrl) {
       toast.error("יש להזין שם חברה, URL ותאריך להשוואה");
@@ -212,10 +210,10 @@ export function ResearchTab() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 h-full">
 
-      {/* --- צד ימין: הגדרות, כלים והיסטוריה --- */}
+      {/* Right side: settings, tools and history */}
       <div className="lg:col-span-2 space-y-6 text-right flex flex-col h-full">
 
-        {/* תיבת הגדרת יעד */}
+        {/* Target settings box */}
         <div className="report-box animate-slide-up">
           <h3 className="text-lg font-semibold mb-6 flex items-center gap-2 justify-end">
             הגדרת יעד <Target className="w-5 h-5 text-primary" />
@@ -228,7 +226,7 @@ export function ResearchTab() {
               {isLoading ? <Loader2 className="animate-spin w-4 h-4" /> : "סריקה מהירה (בודדת)"}
             </Button>
 
-            {/* --- הוחזר: כפתורי השוואה מהירה --- */}
+            {/* 	Restored: quick comparison buttons */}
             <div className="pt-4 border-t border-border/40">
               <h4 className="text-xs font-semibold text-muted-foreground mb-3 flex items-center gap-1 justify-end">
                 השוואה מהירה (היסטוריה קיימת) <GitCompare className="w-3 h-3" />
@@ -251,7 +249,7 @@ export function ResearchTab() {
           </div>
         </div>
 
-        {/* --- מכונת זמן (סריקה מקבילית) --- */}
+        {/* Time machine (parallel scan) */}
         <div className="report-box animate-slide-up delay-75 bg-primary/5 border-primary/20">
           <h4 className="text-sm font-semibold text-primary mb-3 flex items-center gap-2 justify-end">
              מכונת זמן (סריקה מקבילית) <CalendarClock className="w-4 h-4" />
@@ -279,14 +277,14 @@ export function ResearchTab() {
           </div>
         </div>
 
-        {/* רשימת היסטוריה */}
+        {/* History list */}
         <div className="report-box animate-slide-up delay-100 flex-1 overflow-hidden flex flex-col min-h-[200px]">
           <h4 className="text-sm font-semibold mb-4 flex items-center gap-2 text-muted-foreground justify-end">
             היסטוריית סריקות <History className="w-4 h-4" />
           </h4>
           <div className="space-y-2 overflow-y-auto pr-2 custom-scrollbar flex-1">
             {history.map((item) => {
-              // בדיקת התאמה לתוכן המוצג כרגע
+              // Check if matches currently displayed content
               const isActive = item.name === companyName && item.url === targetUrl && result && JSON.stringify(result) === JSON.stringify(item.content);
 
               return (
@@ -296,7 +294,7 @@ export function ResearchTab() {
                   className={`
                     flex items-center justify-between p-3 rounded-md cursor-pointer transition-all border
                     ${isActive 
-                      ? "bg-primary/20 border-primary shadow-sm ring-1 ring-primary/10" // עיצוב מודגש כהה
+                      ? "bg-primary/20 border-primary shadow-sm ring-1 ring-primary/10"
                       : "bg-muted/30 border-transparent hover:bg-primary/10 hover:border-primary/20"
                     }
                   `}
@@ -315,7 +313,7 @@ export function ResearchTab() {
         </div>
       </div>
 
-      {/* --- צד שמאל: תוצאות --- */}
+      {/* Left side: results */}
       <div className="lg:col-span-3 text-right">
 
         {comparisonResult ? (
@@ -325,7 +323,7 @@ export function ResearchTab() {
             </h3>
 
             <div className="space-y-8">
-              {/* שורה תחתונה */}
+              {/*	Bottom line */}
               <div className="bg-background/60 p-6 rounded-xl border border-primary/10 shadow-sm">
                  <h4 className="text-lg font-bold text-accent mb-3 flex items-center gap-2 justify-end">
                     שורה תחתונה (Bottom Line) <Target className="w-5 h-5" />
@@ -335,7 +333,7 @@ export function ResearchTab() {
                  </p>
               </div>
 
-              {/* סיכום מנהלים */}
+              {/* Executive summary */}
               <div className="bg-background/60 p-6 rounded-xl border border-primary/10 shadow-sm">
                  <h4 className="text-lg font-bold text-primary mb-3 flex items-center gap-2 justify-end">
                     שינויים מהותיים ומגמות <FileText className="w-5 h-5" />
@@ -345,7 +343,7 @@ export function ResearchTab() {
                  </p>
               </div>
 
-              {/* מדדים */}
+              {/* Metrics */}
               <div className="grid grid-cols-2 gap-6 mt-4">
                  <div className="bg-background p-6 rounded-xl text-center border border-border/50 shadow-sm">
                     <span className="block text-sm font-medium text-muted-foreground mb-2">רמת ביטחון בניתוח</span>
@@ -359,7 +357,7 @@ export function ResearchTab() {
             </div>
           </div>
         ) : (
-          // מסך המתנה
+          // Waiting screen
           <div className="h-full flex flex-col items-center justify-center text-muted-foreground/40 border-2 border-dashed border-muted rounded-xl p-12 bg-muted/5">
             {isDeepComparing ? (
                 <div className="text-center space-y-4">

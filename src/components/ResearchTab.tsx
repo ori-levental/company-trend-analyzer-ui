@@ -29,7 +29,7 @@ interface ComparisonResult {
 }
 
 export function ResearchTab() {
-  // 	State management
+  // State management
   const [companyName, setCompanyName] = useState('');
   const [targetUrl, setTargetUrl] = useState('');
   const [selectedDate, setSelectedDate] = useState<string>('');
@@ -37,12 +37,12 @@ export function ResearchTab() {
   const [isLoading, setIsLoading] = useState(false);             // Regular scan
   const [isComparing, setIsComparing] = useState(false);         // Quick comparison (history)
   const [isDeepComparing, setIsDeepComparing] = useState(false); // Deep comparison (parallel)
-  
+
   const [result, setResult] = useState<AnalysisContent | null>(null);
   const [comparisonResult, setComparisonResult] = useState<ComparisonResult | null>(null);
   const [history, setHistory] = useState<CompanyHistoryItem[]>([]);
 
-  // 	Fetching history
+  // Fetching history
   const fetchHistory = async () => {
     try {
       const response = await fetch(`${apiBaseUrl}/companies`);
@@ -104,14 +104,11 @@ export function ResearchTab() {
     setIsComparing(true);
 
     try {
-      const responseHistory = await fetch(`${apiBaseUrl}/companies/${companyName}`);
-      if (!responseHistory.ok) throw new Error("Failed to fetch company history");
-
-      const historyData = await responseHistory.json();
-      const fullCompanyHistory: CompanyHistoryItem[] = historyData.data || [];
+      // תיקון: סינון ההיסטוריה מתוך המידע שכבר קיים בזיכרון במקום פנייה ל-API שלא קיים
+      const fullCompanyHistory = history.filter(item => item.name === companyName);
 
       if (fullCompanyHistory.length < 2) {
-        toast.warning("לא נמצאה היסטוריה מספקת להשוואה");
+        toast.warning("לא נמצאה היסטוריה מספקת להשוואה (נדרשות לפחות 2 סריקות)");
         setIsComparing(false);
         return;
       }
@@ -121,6 +118,7 @@ export function ResearchTab() {
       let selectedHistoricalItem: CompanyHistoryItem | null = null;
 
       if (period === 'latest') {
+        // ניקח את הסריקה הקודמת (אינדקס 1, כי אינדקס 0 זה הסריקה הנוכחית/האחרונה ביותר)
         selectedHistoricalItem = fullCompanyHistory[1];
       } else {
         switch (period) {
@@ -130,17 +128,17 @@ export function ResearchTab() {
         }
 
         selectedHistoricalItem = fullCompanyHistory.reduce((prev, curr) => {
+          if (curr._id === fullCompanyHistory[0]._id) return prev; // נדלג על הסריקה הראשונה כי היא הנוכחית
           const prevDate = new Date(prev.created_at);
           const currDate = new Date(curr.created_at);
-          if (curr._id === fullCompanyHistory[0]._id) return prev; // Skip current one
           const prevDiff = Math.abs(prevDate.getTime() - targetDate.getTime());
           const currDiff = Math.abs(currDate.getTime() - targetDate.getTime());
           return currDiff < prevDiff ? curr : prev;
         });
       }
 
-      if (!selectedHistoricalItem) {
-        toast.error("לא נמצא קובץ מתאים להשוואה");
+      if (!selectedHistoricalItem || selectedHistoricalItem._id === fullCompanyHistory[0]._id) {
+        toast.error("לא נמצא קובץ מתאים להשוואה בתאריך המבוקש");
         setIsComparing(false);
         return;
       }
@@ -159,6 +157,8 @@ export function ResearchTab() {
           const res = await compareResponse.json();
           setComparisonResult(res.data);
           toast.success("השוואה מהירה הושלמה");
+      } else {
+          toast.error("שגיאה ביצירת ההשוואה מול שרת ה-AI");
       }
     } catch (error) {
       console.error(error);
@@ -226,7 +226,7 @@ export function ResearchTab() {
               {isLoading ? <Loader2 className="animate-spin w-4 h-4" /> : "סריקה מהירה (בודדת)"}
             </Button>
 
-            {/* 	Restored: quick comparison buttons */}
+            {/* Restored: quick comparison buttons */}
             <div className="pt-4 border-t border-border/40">
               <h4 className="text-xs font-semibold text-muted-foreground mb-3 flex items-center gap-1 justify-end">
                 השוואה מהירה (היסטוריה קיימת) <GitCompare className="w-3 h-3" />
@@ -293,7 +293,7 @@ export function ResearchTab() {
                   onClick={() => loadFromHistory(item)}
                   className={`
                     flex items-center justify-between p-3 rounded-md cursor-pointer transition-all border
-                    ${isActive 
+                    ${isActive
                       ? "bg-primary/20 border-primary shadow-sm ring-1 ring-primary/10"
                       : "bg-muted/30 border-transparent hover:bg-primary/10 hover:border-primary/20"
                     }
@@ -323,7 +323,7 @@ export function ResearchTab() {
             </h3>
 
             <div className="space-y-8">
-              {/*	Bottom line */}
+              {/* Bottom line */}
               <div className="bg-background/60 p-6 rounded-xl border border-primary/10 shadow-sm">
                  <h4 className="text-lg font-bold text-accent mb-3 flex items-center gap-2 justify-end">
                     שורה תחתונה (Bottom Line) <Target className="w-5 h-5" />
@@ -356,8 +356,35 @@ export function ResearchTab() {
               </div>
             </div>
           </div>
+        ) : result ? (
+          /* --- תוספת חדשה: תצוגת סריקה בודדת במרכז השליטה --- */
+          <div className="report-box border-primary/20 bg-gradient-to-br from-background to-primary/5 animate-slide-up h-full">
+            <h3 className="text-2xl font-bold mb-8 flex items-center gap-3 justify-end text-primary border-b pb-4 border-primary/10">
+              תוצאות סריקה <FileText className="w-7 h-7" />
+            </h3>
+
+            <div className="space-y-6">
+              <div className="bg-background/60 p-6 rounded-xl border border-primary/10 shadow-sm">
+                 <h4 className="text-lg font-bold text-accent mb-3 flex items-center gap-2 justify-end">
+                    מודל עסקי
+                 </h4>
+                 <p className="text-base leading-relaxed text-foreground whitespace-pre-wrap">
+                    {result.business_model || "אין מידע"}
+                 </p>
+              </div>
+
+              <div className="bg-background/60 p-6 rounded-xl border border-primary/10 shadow-sm">
+                 <h4 className="text-lg font-bold text-primary mb-3 flex items-center gap-2 justify-end">
+                    תפיסת שוק
+                 </h4>
+                 <p className="text-base leading-relaxed text-muted-foreground whitespace-pre-wrap">
+                    {result.market_perception || "אין מידע"}
+                 </p>
+              </div>
+            </div>
+          </div>
         ) : (
-          // Waiting screen
+          /* --- מסך ההמתנה המקורי --- */
           <div className="h-full flex flex-col items-center justify-center text-muted-foreground/40 border-2 border-dashed border-muted rounded-xl p-12 bg-muted/5">
             {isDeepComparing ? (
                 <div className="text-center space-y-4">

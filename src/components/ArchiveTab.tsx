@@ -14,7 +14,7 @@ export function ArchiveTab() {
   const [selectedSnapshot, setSelectedSnapshot] = useState<CompanySnapshot | null>(null);
 
   useEffect(() => {
-    void fetch(`${apiBaseUrl}'/companies`)
+    void fetch(`${apiBaseUrl}/companies`)
       .then(res => res.json())
       .then(data => setSnapshots(data.data || []));
   }, []);

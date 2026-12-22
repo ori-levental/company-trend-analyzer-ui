@@ -1,40 +1,29 @@
-# SignalCup - Client
-## Backend Repository: [company-trend-analyzer](https://github.com/ori-levental/company-trend-analyzer)
+# SignalCup UI
 
-This is the frontend application for SignalCup, a web-based tool that tracks how companies pivot their messaging and strategy over time by comparing live websites with historical Wayback Machine snapshots.
+The React dashboard for [SignalCup](https://github.com/ori-levental/company-trend-analyzer), a tool for comparing a company's current website with historical Wayback Machine snapshots. The UI was initially prototyped with [Lovable](https://lovable.dev); my work focused on connecting it to the backend and handling research history and comparison flows.
 
-The UI is built to interact with the SignalCup API, providing a clean dashboard to input URLs, select target years, and view the AI-generated analysis.
+## What I built
 
-## Technology Stack
-* Framework: React (Vite)
-* Styling: Tailwind CSS
-* Prototyping: Rapidly generated via [Lovable](https://lovable.dev)
+- Connected the research screen to the backend's scan, historical comparison, text comparison, and history endpoints in [`ResearchTab.tsx`](https://github.com/ori-levental/company-trend-analyzer-ui/blob/main/src/components/ResearchTab.tsx).
+- Updated history synchronization and fixed archive data fetching. Representative changes: [history synchronization](https://github.com/ori-levental/company-trend-analyzer-ui/commit/ed4180d) and [archive URL fix](https://github.com/ori-levental/company-trend-analyzer-ui/commit/68c69f5).
 
-## Getting Started
+## Run locally
 
 ### Prerequisites
-* Node.js (v18 or higher recommended)
-* The SignalCup Backend (API) must be running locally on http://localhost:8000.
 
-### Installation
-1. Clone the repository and navigate to the project directory:
-   ```sh
-   git clone [https://github.com/ori-levental/company-trend-analyzer-ui.git](https://github.com/ori-levental/company-trend-analyzer-ui.git)
-   cd company-trend-analyzer-ui
-   ```
-2. Install dependencies:
-   ```sh
-   npm install
-   ```
-3. Start the development server:
-   
+- Node.js 18 or newer
+- The [SignalCup backend](https://github.com/ori-levental/company-trend-analyzer) running at `http://localhost:8002`. The backend requires a reachable MongoDB instance; AI comparison flows also require a Gemini API key.
+
+### Setup
+
 ```sh
-   npm run dev
-   ```
-4. Open your browser and navigate to http://localhost:5173.
+git clone https://github.com/ori-levental/company-trend-analyzer-ui.git
+cd company-trend-analyzer-ui
+npm ci
+cp .env.example .env.local
+npm run dev
+```
 
-## API Connection
-By default, this frontend expects the backend API to be available at http://localhost:8000. If your backend is hosted elsewhere or uses a different port, ensure you update the API base URL in the relevant configuration files or environment variables.
+On Windows PowerShell, use `Copy-Item .env.example .env.local` instead of `cp`.
 
----
-Part of the SignalCup Hackathon MVP.
+The Vite dev server runs at `http://localhost:8080`. `.env.example` sets `VITE_API_URL` to the local backend; change it if your backend uses a different origin.
